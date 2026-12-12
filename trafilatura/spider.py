@@ -266,7 +266,7 @@ def process_links(
         tree = load_html(htmlstring)
         if tree is not None:
             tree = prune_unwanted_nodes(tree, [XPath(x) for x in xpaths])
-            htmlstring = tostring(tree).decode()
+            htmlstring = tostring(tree, encoding="unicode")
 
     candidates = extract_links(
         pagecontent=htmlstring,

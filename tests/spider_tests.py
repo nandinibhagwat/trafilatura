@@ -528,6 +528,19 @@ def test_crawl_page():
     ## TODO: find a better page for language tests
 
 
+def test_prune_xpath_keeps_non_ascii_links():
+    "Pruning elements does not alter the remaining links."
+    html = '<html><body><nav><a href="/nav">x</a></nav><a href="/café.html">a</a><a href="/日本/1">b</a></body></html>'
+    with (
+        patch.object(spider, "URL_STORE", UrlStore()),
+        patch.object(spider, "fetch_response", side_effect=lambda url, **_: Response(html.encode(), 200, url)),
+    ):
+        todo, _ = spider.focused_crawler(
+            "https://example.org", max_seen_urls=1, rules=spider.parse_robots("", ""), prune_xpath="//nav"
+        )
+    assert sorted(todo) == ["https://example.org/%E6%97%A5%E6%9C%AC/1", "https://example.org/caf%C3%A9.html"]
+
+
 def test_is_target_language():
     "Language check of the crawler, including a language the detector cannot output."
     htmlstring = "<html><body><p>" + "Hier ist ein Text auf Deutsch. " * 20 + "</p></body></html>"
