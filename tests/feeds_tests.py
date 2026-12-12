@@ -274,6 +274,13 @@ def test_json_feed_skips_invalid_entries():
     assert extract_links(feed, params) == ["https://example.org/first", "https://example.org/second"]
 
 
+def test_json_feed_with_bom():
+    "A byte order mark in front of a JSON feed does not hide its links."
+    params = FeedParameters("https://example.org", "example.org", "")
+    feed = '\ufeff{"items": [{"url": "https://example.org/first"}, {"id": "https://example.org/second"}]}'
+    assert extract_links(feed, params) == ["https://example.org/first", "https://example.org/second"]
+
+
 def test_feeds_helpers():
     """Test helper functions for feed extraction"""
     params = FeedParameters("https://example.org", "example.org", "https://example.org")

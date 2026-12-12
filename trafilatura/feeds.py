@@ -195,7 +195,9 @@ def extract_links(feed_string: str, params: FeedParameters) -> list[str]:
         LOGGER.debug("Empty feed: %s", params.domain)
         return []
 
-    feed_links = [CHAR_REF.sub(lambda m: unescape(m[0]), link) for link in find_links(feed_string.strip(), params)]
+    # a leading BOM is not whitespace, so it would hide a JSON feed
+    feed_string = feed_string.lstrip("\ufeff").strip()
+    feed_links = [CHAR_REF.sub(lambda m: unescape(m[0]), link) for link in find_links(feed_string, params)]
 
     output_links = [link for link in handle_link_list(feed_links, params) if link != params.ref and link.count("/") > 2]
 
